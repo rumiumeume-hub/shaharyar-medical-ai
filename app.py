@@ -1,4 +1,5 @@
 import streamlit as st
+import streamlit.components.v1 as components
 from google import genai
 from google.genai import types
 import os
@@ -6,11 +7,25 @@ import os
 # Page Setup: Sirf "Medical Knowledge"
 st.set_page_config(page_title="Medical Knowledge", page_icon="🩺", layout="centered")
 
+# Google Search Console Verification Tag
+components.html(
+    """
+    <script>
+        var meta = window.parent.document.createElement('meta');
+        meta.name = "google-site-verification";
+        meta.content = "vAhk7eg5JHD6CyRJcSMjiB0Uh9emxsCCYfeuv5_p4xg";
+        window.parent.document.getElementsByTagName('head')[0].appendChild(meta);
+    </script>
+    """,
+    height=0,
+    width=0,
+)
+
 # Main Title
 st.title("🩺 Medical Knowledge")
 st.caption("Tamaam bimariyon, dawaiyon (medicines), lab reports, aur operations ki mukammal maloomat.")
 
-# Expandable About Section (Upar hi click karne par khulega)
+# Expandable About Section (Upar click karne par khulega)
 with st.expander("ℹ️ About Developer (Shaharyar)"):
     col1, col2 = st.columns([1, 2])
     with col1:
