@@ -48,6 +48,11 @@ Rules for answering:
 - Mandatory Disclaimer: End every clinical/medicine/surgical response with: "⚠️ Zaroori Hidayat: Yeh maloomat sirf taleemi aur aagahi (educational) maqasad ke liye hain. Kisi bhi dawai ke istemal, khurak, ya operation ke faislay ke liye mustanad doctor ya surgeon se zaroor mashwara karein. | Developed by Shaharyar (03111424801)"
 """
 
+# Connection ko fast rakhne ke liye cache
+@st.cache_resource
+def get_client(key):
+    return genai.Client(api_key=key)
+
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
@@ -65,31 +70,37 @@ if prompt := st.chat_input("Kisi bhi bimari, dawai, ya operation ke baray mein p
         st.markdown(prompt)
 
     with st.chat_message("assistant"):
-        with st.spinner("A to Z Medical database se maloomat nikali ja rahi hain..."):
-            client = genai.Client(api_key=api_key)
-            models_to_try = ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.5-flash-lite"]
-            reply = None
-            last_error = None
-            
-            for model_name in models_to_try:
-                try:
-                    response = client.models.generate_content(
-                        model=model_name,
-                        contents=prompt,
-                        config=types.GenerateContentConfig(
-                            system_instruction=SYSTEM_INSTRUCTIONS,
-                            temperature=0.3,
-                        )
+        client = get_client(api_key)
+        # Sab se tez model pehle rakha hai taake foran jawab aaye
+        models_to_try = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-4-hydrogen"]
+        reply = ""
+        last_error = None
+        placeholder = st.empty()
+        
+        for model_name in models_to_try:
+            try:
+                # Streaming se jawab foran screen par likhna shuru ho jata hai
+                response = client.models.generate_content_stream(
+                    model=model_name,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        system_instruction=SYSTEM_INSTRUCTIONS,
+                        temperature=0.3,
                     )
-                    reply = response.text
-                    break
-                except Exception as e:
-                    last_error = e
-                    continue
-            
-            if reply:
-                st.markdown(reply)
-                st.session_state.messages.append({"role": "assistant", "content": reply})
-            else:
-                st.error(f"Abhi server par bohot zyada rush hai, thodi der baad dobara koshish karein. ({last_error})")
+                )
+                for chunk in response:
+                    if chunk.text:
+                        reply += chunk.text
+                        placeholder.markdown(reply + "▌")
+                placeholder.markdown(reply)
+                break
+            except Exception as e:
+                last_error = e
+                reply = ""
+                continue
+        
+        if reply:
+            st.session_state.messages.append({"role": "assistant", "content": reply})
+        else:
+            st.error(f"Abhi server par rush hai, thodi der baad koshish karein. ({last_error})")
                 
