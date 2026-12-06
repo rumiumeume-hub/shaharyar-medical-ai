@@ -66,21 +66,30 @@ if prompt := st.chat_input("Kisi bhi bimari, dawai, ya operation ke baray mein p
 
     with st.chat_message("assistant"):
         with st.spinner("A to Z Medical database se maloomat nikali ja rahi hain..."):
-            try:
-                client = genai.Client(api_key=api_key)
-                response = client.models.generate_content(
-                    model="gemini-4-hydrogen",
-                    contents=prompt,
-                    config=types.GenerateContentConfig(
-                        system_instruction=SYSTEM_INSTRUCTIONS,
-                        temperature=0.3,
+            client = genai.Client(api_key=api_key)
+            models_to_try = ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.5-flash-lite"]
+            reply = None
+            last_error = None
+            
+            for model_name in models_to_try:
+                try:
+                    response = client.models.generate_content(
+                        model=model_name,
+                        contents=prompt,
+                        config=types.GenerateContentConfig(
+                            system_instruction=SYSTEM_INSTRUCTIONS,
+                            temperature=0.3,
+                        )
                     )
-                )
-                
-                reply = response.text
+                    reply = response.text
+                    break
+                except Exception as e:
+                    last_error = e
+                    continue
+            
+            if reply:
                 st.markdown(reply)
                 st.session_state.messages.append({"role": "assistant", "content": reply})
+            else:
+                st.error(f"Abhi server par bohot zyada rush hai, thodi der baad dobara koshish karein. ({last_error})")
                 
-            except Exception as e:
-                st.error(f"Error: {e}")
-              
