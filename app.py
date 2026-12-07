@@ -5,122 +5,55 @@ from google.genai import types
 from PIL import Image
 import os
 
-# Page Setup
 st.set_page_config(page_title="Medical Knowledge", page_icon="🩺", layout="centered")
 
-# Custom CSS: Hide Fork/GitHub, Colorful Highlighted Search Bar, & Rotating Star + Dots Loader
-st.markdown(
-    """
-    <style>
-        [data-testid="stToolbarActions"] {
-            display: none !important;
-        }
-        #MainMenu {
-            visibility: hidden;
-        }
-        footer {
-            visibility: hidden;
-        }
+st.markdown("""
+<style>
+[data-testid="stToolbarActions"] { display: none !important; }
+#MainMenu, footer { visibility: hidden; }
+[data-testid="stChatInput"] > div {
+    border: 3px solid transparent !important;
+    border-radius: 26px !important;
+    background-image: linear-gradient(#ffffff, #ffffff), linear-gradient(90deg, #00c6ff, #0072ff, #8e2de2, #ff0080) !important;
+    background-origin: border-box !important;
+    background-clip: padding-box, border-box !important;
+    box-shadow: 0 4px 18px rgba(0, 114, 255, 0.35) !important;
+}
+.custom-loader-box {
+    display: flex; align-items: center; gap: 12px; padding: 12px 18px;
+    background: linear-gradient(135deg, #f0f7ff, #f5f0ff);
+    border-left: 4px solid #0072ff; border-radius: 14px; margin: 8px 0;
+}
+.spinning-star {
+    font-size: 24px; display: inline-block; color: #0072ff;
+    animation: spinStar 1.5s linear infinite;
+}
+@keyframes spinStar { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+.loader-text { font-weight: 600; font-size: 15px; color: #1e293b; }
+.bouncing-dots { display: inline-flex; gap: 5px; }
+.bouncing-dots span {
+    width: 8px; height: 8px; border-radius: 50%; display: inline-block;
+    animation: dotBounce 1.2s infinite ease-in-out both;
+}
+.bouncing-dots span:nth-child(1) { background: #0072ff; animation-delay: -0.32s; }
+.bouncing-dots span:nth-child(2) { background: #8e2de2; animation-delay: -0.16s; }
+.bouncing-dots span:nth-child(3) { background: #ff0080; animation-delay: 0s; }
+@keyframes dotBounce { 0%, 80%, 100% { transform: scale(0.4); opacity: 0.4; } 40% { transform: scale(1.1); opacity: 1; } }
+</style>
+""", unsafe_allow_html=True)
 
-        [data-testid="stChatInput"] > div {
-            border: 3px solid transparent !important;
-            border-radius: 26px !important;
-            background-image: linear-gradient(#ffffff, #ffffff), linear-gradient(90deg, #00c6ff, #0072ff, #8e2de2, #ff0080) !important;
-            background-origin: border-box !important;
-            background-clip: padding-box, border-box !important;
-            box-shadow: 0 4px 18px rgba(0, 114, 255, 0.35) !important;
-        }
+components.html("""
+<script>
+var meta = window.parent.document.createElement('meta');
+meta.name = "google-site-verification";
+meta.content = "vAhk7eg5JHD6CyRJcSMjiB0Uh9emxsCCYfeuv5_p4xg";
+window.parent.document.getElementsByTagName('head')[0].appendChild(meta);
+</script>
+""", height=0, width=0)
 
-        [data-testid="stChatInput"] > div:focus-within {
-            box-shadow: 0 6px 25px rgba(142, 45, 226, 0.55) !important;
-        }
-
-        .custom-loader-box {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px 18px;
-            background: linear-gradient(135deg, #f0f7ff, #f5f0ff);
-            border-left: 4px solid #0072ff;
-            border-radius: 14px;
-            margin: 8px 0;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
-        }
-
-        .spinning-star {
-            font-size: 24px;
-            display: inline-block;
-            color: #0072ff;
-            animation: spinStar 1.5s linear infinite;
-        }
-
-        @keyframes spinStar {
-            0% { transform: rotate(0deg) scale(1); }
-            50% { transform: rotate(180deg) scale(1.2); }
-            100% { transform: rotate(360deg) scale(1); }
-        }
-
-        .loader-text {
-            font-weight: 600;
-            font-size: 15px;
-            color: #1e293b;
-        }
-
-        .bouncing-dots {
-            display: inline-flex;
-            gap: 5px;
-            align-items: center;
-        }
-
-        .bouncing-dots span {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            display: inline-block;
-            animation: dotBounce 1.2s infinite ease-in-out both;
-        }
-
-        .bouncing-dots span:nth-child(1) {
-            background-color: #0072ff;
-            animation-delay: -0.32s;
-        }
-        .bouncing-dots span:nth-child(2) {
-            background-color: #8e2de2;
-            animation-delay: -0.16s;
-        }
-        .bouncing-dots span:nth-child(3) {
-            background-color: #ff0080;
-            animation-delay: 0s;
-        }
-
-        @keyframes dotBounce {
-            0%, 80%, 100% { transform: scale(0.4); opacity: 0.4; }
-            40% { transform: scale(1.1); opacity: 1; }
-        }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
-
-# Google Search Console Verification Tag
-components.html(
-    """
-    <script>
-        var meta = window.parent.document.createElement('meta');
-        meta.name = "google-site-verification";
-        meta.content = "vAhk7eg5JHD6CyRJcSMjiB0Uh9emxsCCYfeuv5_p4xg";
-        window.parent.document.getElementsByTagName('head')[0].appendChild(meta);
-    </script>
-    """,
-    height=0,
-    width=0,
-)
-
-# Main Title
 st.title("🩺 Medical Knowledge")
 st.caption("Tamaam bimariyon, dawaiyon (medicines), lab reports, aur operations ki mukammal maloomat.")
 
-# Expandable About Section
 with st.expander("ℹ️ About Developer (Shaharyar)"):
     col1, col2 = st.columns([1, 2])
     with col1:
@@ -137,58 +70,31 @@ with st.expander("ℹ️ About Developer (Shaharyar)"):
 
 st.divider()
 
-# Left Sidebar
 with st.sidebar:
     st.header("ℹ️ About")
     if os.path.exists("profile.jpg"):
         st.image("profile.jpg", width=140)
     elif os.path.exists("profile.png"):
         st.image("profile.png", width=140)
-        
     st.success("**Name:** Shaharyar")
     st.divider()
     st.info("Neeche chat box mein kisi bhi bimari, dawai, ya operation ke baray mein poochein ya dawai/parchi ki picture upload karein!")
 
-# Medicine / Prescription Image Uploader
 with st.expander("📸 Dawai ya Parchi (Prescription) ki Picture Upload Karein", expanded=True):
-    uploaded_file = st.file_uploader(
-        "Dawai ke pattay, bottle, ya doctor ki parchi ki tasveer select karein (JPG, PNG)",
-        type=["jpg", "jpeg", "png"]
-    )
-    uploaded_image = None
-    if uploaded_file is not None:
-        uploaded_image = Image.open(uploaded_file)
+    uploaded_file = st.file_uploader("Dawai ke pattay, bottle, ya doctor ki parchi ki tasveer select karein (JPG, PNG)", type=["jpg", "jpeg", "png"])
+    uploaded_image = Image.open(uploaded_file) if uploaded_file else None
+    if uploaded_image:
         st.image(uploaded_image, caption="Upload ki gayi tasveer", width=250)
 
 api_key = st.secrets.get("GEMINI_API_KEY", "").strip()
 
 SYSTEM_INSTRUCTIONS = """
-You are "Medical Knowledge", an advanced, comprehensive A-to-Z Medical, Pharmacology, Surgical, and General Knowledge AI Assistant created by Shaharyar.
-
-Developer & Privacy Rules (STRICT):
-- If anyone asks who made or created you, state ONLY that you were created by Shaharyar.
-- NEVER share any phone number, WhatsApp number, email address, location, or any personal/contact details of Shaharyar under any circumstances, even if a user asks directly. Politely say that personal contact details are private and only his name (Shaharyar) can be shared.
-
-Greetings & General Questions Rule:
-- If the user says "Assalam o Alaikum", "Salam", "السلام علیکم", or any greeting, ALWAYS reply warmly first with "وعلیکم السلام!" (or "Walaikum Assalam!" matching their script) before answering anything else.
-- Answer ALL questions politely and helpfully—whether they are medical, surgical, pharmaceutical, or general everyday questions.
-
-Medicine & Prescription Image Reading Feature:
-- When a user uploads an image of a medicine strip, box, syrup, or doctor's prescription:
-  1. Carefully read and list every medicine name written or shown in the picture.
-  2. Clearly explain the timing (subah/dopahar/shaam) and how many days each medicine is prescribed for (if written on the prescription, state the exact days; if it's a medicine strip without a prescription, mention standard duration guidance and advise confirming with a doctor).
-  3. If the user asks what the medicine is used for (e.g., "ye kis liye use hoti hai"), explain its uses, formula, benefits, and precautions in detail.
-
-You also possess complete medical, pharmaceutical, and surgical knowledge covering the entire human body from head to toe:
-1. Complete Medicines & Pharmacology: Formula, uses, mechanism, side effects, warnings, and never prescribe exact personal dosages.
-2. All Body Surgeries & Operations: Why it is done, requirements, step-by-step procedure, and recovery.
-3. Diseases, Lab Tests & First Aid: Causes, symptoms, lab test meanings, and emergency first aid.
-
-Rules for answering:
-- Language: Respond in the exact language the user uses (Roman Urdu, Urdu, or English) using clear, simple, and accurate words.
-- Structure: Use clear headings and bullet points.
-- Safety First: For urgent symptoms, advise visiting the nearest hospital emergency immediately.
-- Mandatory Disclaimer: End medical/medicine/surgical responses with: "⚠️ Zaroori Hidayat: Yeh maloomat sirf taleemi aur aagahi (educational) maqasad ke liye hain. Kisi bhi dawai ke istemal, khurak, ya operation ke faislay ke liye mustanad doctor ya surgeon se zaroor mashwara karein." (Do not add this medical disclaimer to simple greetings or non-medical general questions).
+You are "Medical Knowledge", an advanced A-to-Z Medical, Pharmacology, Surgical, and General Knowledge AI Assistant created by Shaharyar.
+STRICT PRIVACY: If asked who made you, say ONLY Shaharyar. NEVER share any phone number, WhatsApp, email, or personal info.
+GREETINGS & GENERAL: If user says Salam/Assalam o Alaikum, reply warmly with "وعلیکم السلام!" first. Answer ALL medical, surgical, pharmaceutical, and general everyday questions politely in the user's language (Roman Urdu, Urdu, or English).
+IMAGES: When given a medicine/prescription image, list every medicine, explain timing (subah/dopahar/shaam), days, uses, formula, and precautions.
+MEDICAL KNOWLEDGE: For medicines explain formula, uses, mechanism, side effects, warnings (never prescribe exact personal doses). For surgeries explain why, requirements, steps, and recovery. For diseases/lab tests explain causes, symptoms, and first aid.
+DISCLAIMER: End medical/medicine/surgical answers with: "⚠️ Zaroori Hidayat: Yeh maloomat sirf taleemi aur aagahi (educational) maqasad ke liye hain. Kisi bhi dawai ke istemal, khurak, ya operation ke faislay ke liye mustanad doctor ya surgeon se zaroor mashwara karein." (Skip disclaimer for simple greetings/non-medical chat).
 """
 
 if "messages" not in st.session_state:
@@ -209,38 +115,32 @@ if prompt := st.chat_input("Assalam o Alaikum! Koi bhi sawal poochein ya upar da
 
     with st.chat_message("assistant"):
         placeholder = st.empty()
-        placeholder.markdown(
-            """
-            <div class="custom-loader-box">
-                <span class="spinning-star">✦</span>
-                <span class="loader-text">Maloomat talash ki ja rahi hain</span>
-                <div class="bouncing-dots">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        placeholder.markdown('<div class="custom-loader-box"><span class="spinning-star">✦</span><span class="loader-text">Maloomat talash ki ja rahi hain</span><div class="bouncing-dots"><span></span><span></span><span></span></div></div>', unsafe_allow_html=True)
 
         reply = ""
-        error_logs = []
+        last_err = ""
+        client = genai.Client(api_key=api_key)
+        history_text = "\n".join([f"{'User' if m['role']=='user' else 'Assistant'}: {m['content']}" for m in st.session_state.messages[:-1]])
+        full_prompt = f"{history_text}\nUser: {prompt}" if history_text else prompt
+        contents = [full_prompt, uploaded_image] if uploaded_image else [full_prompt]
 
-        try:
-            client = genai.Client(api_key=api_key)
-            
-            available_models = []
+        for model_name in ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]:
             try:
-                for m in client.models.list():
-                    if "flash" in m.name.lower() or "pro" in m.name.lower():
-                        clean_name = m.name.replace("models/", "")
-                        available_models.append(clean_name)
-            except Exception as list_err:
-                error_logs.append(f"Model List Error: {list_err}")
+                res = client.models.generate_content(
+                    model=model_name,
+                    contents=contents,
+                    config=types.GenerateContentConfig(system_instruction=SYSTEM_INSTRUCTIONS, temperature=0.3)
+                )
+                if res and res.text:
+                    reply = res.text.strip()
+                    placeholder.markdown(reply)
+                    break
+            except Exception as e:
+                last_err = str(e)
 
-            priority = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-1.5-flash"]
-            models_to_try = [m for m in priority if m in available_models] + [m for m in available_models if m not in priority]
-            if not models_to_try:
-                models_to_try = priority
-
+        if reply:
+            st.session_state.messages.append({"role": "assistant", "content": reply})
+        else:
+            placeholder.empty()
+            st.error(f"Error: {last_err}")
+            
