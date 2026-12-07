@@ -23,32 +23,18 @@ st.markdown(
             visibility: hidden;
         }
 
-        /* Rangeen aur Highlighted Search/Chat Box */
-        [data-testid="stChatInput"] {
-            background: linear-gradient(90deg, #00c6ff, #0072ff, #8e2de2, #ff0080, #00c6ff) !important;
-            background-size: 300% 300% !important;
-            animation: borderGlow 4s ease infinite !important;
-            padding: 3px !important;
-            border-radius: 28px !important;
-            box-shadow: 0 4px 20px rgba(0, 114, 255, 0.35) !important;
-        }
-
+        /* Rangeen aur Highlighted Search/Chat Box (Mobile Safe) */
         [data-testid="stChatInput"] > div {
-            background-color: #ffffff !important;
-            border-radius: 25px !important;
-            border: none !important;
+            border: 3px solid transparent !important;
+            border-radius: 26px !important;
+            background-image: linear-gradient(#ffffff, #ffffff), linear-gradient(90deg, #00c6ff, #0072ff, #8e2de2, #ff0080) !important;
+            background-origin: border-box !important;
+            background-clip: padding-box, border-box !important;
+            box-shadow: 0 4px 18px rgba(0, 114, 255, 0.35) !important;
         }
 
-        [data-testid="stChatInput"]:focus-within {
-            box-shadow: 0 6px 28px rgba(142, 45, 226, 0.55) !important;
-            transform: scale(1.01);
-            transition: all 0.2s ease-in-out;
-        }
-
-        @keyframes borderGlow {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
+        [data-testid="stChatInput"] > div:focus-within {
+            box-shadow: 0 6px 25px rgba(142, 45, 226, 0.55) !important;
         }
 
         /* Ghoomta Hua Star aur Chalte Hue Dots Animation */
@@ -234,3 +220,15 @@ for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
 
+if prompt := st.chat_input("Assalam o Alaikum! Koi bhi sawal poochein ya upar dawai ki picture upload karein..."):
+    if not api_key:
+        st.error("⚠️ Admin Setup Baqi Hai: Streamlit Secrets mein GEMINI_API_KEY save karein.")
+        st.stop()
+
+    st.session_state.messages.append({"role": "user", "content": prompt})
+    with st.chat_message("user"):
+        st.markdown(prompt)
+
+    with st.chat_message("assistant"):
+        client = get_client(api_key)
+        
