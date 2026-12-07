@@ -124,7 +124,7 @@ if prompt := st.chat_input("Assalam o Alaikum! Koi bhi sawal poochein ya upar da
         full_prompt = f"{history_text}\nUser: {prompt}" if history_text else prompt
         contents = [full_prompt, uploaded_image] if uploaded_image else [full_prompt]
 
-        for model_name in ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]:
+        for model_name in ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"]:
             try:
                 res = client.models.generate_content(
                     model=model_name,
