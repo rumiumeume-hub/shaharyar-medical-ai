@@ -16,9 +16,6 @@ st.markdown(
         [data-testid="stToolbarActions"] {
             display: none !important;
         }
-        [data-testid="stActionButton"] {
-            display: none !important;
-        }
         #MainMenu {
             visibility: hidden;
         }
