@@ -53,9 +53,7 @@ st.markdown(
         .spinning-star {
             font-size: 24px;
             display: inline-block;
-            background: linear-gradient(45deg, #ff8a00, #e52e71, #0072ff);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: #0072ff;
             animation: spinStar 1.5s linear infinite;
         }
 
@@ -231,4 +229,7 @@ if prompt := st.chat_input("Assalam o Alaikum! Koi bhi sawal poochein ya upar da
 
     with st.chat_message("assistant"):
         client = get_client(api_key)
+        models_to_try = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]
+        reply = ""
+        last_error = None
         
