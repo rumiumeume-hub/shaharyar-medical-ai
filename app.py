@@ -118,13 +118,13 @@ if prompt := st.chat_input("Assalam o Alaikum! Koi bhi sawal poochein ya upar da
         placeholder.markdown('<div class="custom-loader-box"><span class="spinning-star">✦</span><span class="loader-text">Maloomat talash ki ja rahi hain</span><div class="bouncing-dots"><span></span><span></span><span></span></div></div>', unsafe_allow_html=True)
 
         reply = ""
-        last_err = ""
-        client = genai.Client(api_key=api_key)
-        history_text = "\n".join([f"{'User' if m['role']=='user' else 'Assistant'}: {m['content']}" for m in st.session_state.messages[:-1]])
+        errors = []
+        client = genai.Client(api_key=api_key, http_options={"timeout": 15000})
+        history_text = "\n".join([f"{'User' if m['role']=='user' else 'Assistant'}: {m['content']}" for m in st.session_state.messages[-6:-1]])
         full_prompt = f"{history_text}\nUser: {prompt}" if history_text else prompt
         contents = [full_prompt, uploaded_image] if uploaded_image else [full_prompt]
 
-        for model_name in ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"]:
+        for model_name in ["gemini-3.8-flash", "gemini-2.5-flash"]:
             try:
                 res = client.models.generate_content(
                     model=model_name,
@@ -136,11 +136,11 @@ if prompt := st.chat_input("Assalam o Alaikum! Koi bhi sawal poochein ya upar da
                     placeholder.markdown(reply)
                     break
             except Exception as e:
-                last_err = str(e)
+                errors.append(f"{model_name}: {str(e)}")
 
         if reply:
             st.session_state.messages.append({"role": "assistant", "content": reply})
         else:
             placeholder.empty()
-            st.error(f"Error: {last_err}")
+            st.error("Jawab nahi mil saka:\n\n" + "\n\n".join(errors))
             
