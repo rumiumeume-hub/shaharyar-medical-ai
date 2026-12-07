@@ -8,6 +8,122 @@ import os
 # Page Setup: Sirf "Medical Knowledge"
 st.set_page_config(page_title="Medical Knowledge", page_icon="🩺", layout="centered")
 
+# Custom CSS: Hide Fork/GitHub, Colorful Highlighted Search Bar, & Rotating Star + Dots Loader
+st.markdown(
+    """
+    <style>
+        /* Upar aur neeche ke extra icons chhupane ke liye */
+        [data-testid="stToolbarActions"] {
+            display: none !important;
+        }
+        [data-testid="stActionButton"] {
+            display: none !important;
+        }
+        #MainMenu {
+            visibility: hidden;
+        }
+        footer {
+            visibility: hidden;
+        }
+
+        /* Rangeen aur Highlighted Search/Chat Box */
+        [data-testid="stChatInput"] {
+            background: linear-gradient(90deg, #00c6ff, #0072ff, #8e2de2, #ff0080, #00c6ff) !important;
+            background-size: 300% 300% !important;
+            animation: borderGlow 4s ease infinite !important;
+            padding: 3px !important;
+            border-radius: 28px !important;
+            box-shadow: 0 4px 20px rgba(0, 114, 255, 0.35) !important;
+        }
+
+        [data-testid="stChatInput"] > div {
+            background-color: #ffffff !important;
+            border-radius: 25px !important;
+            border: none !important;
+        }
+
+        [data-testid="stChatInput"]:focus-within {
+            box-shadow: 0 6px 28px rgba(142, 45, 226, 0.55) !important;
+            transform: scale(1.01);
+            transition: all 0.2s ease-in-out;
+        }
+
+        @keyframes borderGlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Ghoomta Hua Star aur Chalte Hue Dots Animation */
+        .custom-loader-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 18px;
+            background: linear-gradient(135deg, #f0f7ff, #f5f0ff);
+            border-left: 4px solid #0072ff;
+            border-radius: 14px;
+            margin: 8px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+        }
+
+        .spinning-star {
+            font-size: 24px;
+            display: inline-block;
+            background: linear-gradient(45deg, #ff8a00, #e52e71, #0072ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: spinStar 1.5s linear infinite;
+        }
+
+        @keyframes spinStar {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.2); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+
+        .loader-text {
+            font-weight: 600;
+            font-size: 15px;
+            color: #1e293b;
+        }
+
+        .bouncing-dots {
+            display: inline-flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .bouncing-dots span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            animation: dotBounce 1.2s infinite ease-in-out both;
+        }
+
+        .bouncing-dots span:nth-child(1) {
+            background-color: #0072ff;
+            animation-delay: -0.32s;
+        }
+        .bouncing-dots span:nth-child(2) {
+            background-color: #8e2de2;
+            animation-delay: -0.16s;
+        }
+        .bouncing-dots span:nth-child(3) {
+            background-color: #ff0080;
+            animation-delay: 0s;
+        }
+
+        @keyframes dotBounce {
+            0%, 80%, 100% { transform: scale(0.4); opacity: 0.4; }
+            40% { transform: scale(1.1); opacity: 1; }
+        }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 # Google Search Console Verification Tag
 components.html(
     """
@@ -26,7 +142,7 @@ components.html(
 st.title("🩺 Medical Knowledge")
 st.caption("Tamaam bimariyon, dawaiyon (medicines), lab reports, aur operations ki mukammal maloomat.")
 
-# Expandable About Section (Upar click karne par khulega)
+# Expandable About Section (Sirf naam aur platform ki maloomat, koi personal info nahi)
 with st.expander("ℹ️ About Developer (Shaharyar)"):
     col1, col2 = st.columns([1, 2])
     with col1:
@@ -38,13 +154,12 @@ with st.expander("ℹ️ About Developer (Shaharyar)"):
             st.info("Photo: GitHub par 'profile.jpg' upload karein")
     with col2:
         st.subheader("👨‍💻 Shaharyar")
-        st.write("📞 **Contact / WhatsApp:** 03111424801")
         st.write("🩺 **Platform:** Medical Knowledge AI")
         st.write("Is AI ka maqsad aam logon aur students ko bimariyon, dawaiyon, aur operations ki aasan aur mustanad maloomat faraham karna hai.")
 
 st.divider()
 
-# Left Sidebar mein bhi About Section aur Picture
+# Left Sidebar mein bhi sirf Naam aur Picture
 with st.sidebar:
     st.header("ℹ️ About")
     if os.path.exists("profile.jpg"):
@@ -52,11 +167,11 @@ with st.sidebar:
     elif os.path.exists("profile.png"):
         st.image("profile.png", width=140)
         
-    st.success("**Name:** Shaharyar\n\n**Contact:** 03111424801")
+    st.success("**Name:** Shaharyar")
     st.divider()
     st.info("Neeche chat box mein kisi bhi bimari, dawai, ya operation ke baray mein poochein ya dawai/parchi ki picture upload karein!")
 
-# New Feature: Medicine / Prescription Image Uploader
+# Medicine / Prescription Image Uploader
 with st.expander("📸 Dawai ya Parchi (Prescription) ki Picture Upload Karein", expanded=True):
     uploaded_file = st.file_uploader(
         "Dawai ke pattay, bottle, ya doctor ki parchi ki tasveer select karein (JPG, PNG)",
@@ -70,8 +185,11 @@ with st.expander("📸 Dawai ya Parchi (Prescription) ki Picture Upload Karein",
 api_key = st.secrets.get("GEMINI_API_KEY", "")
 
 SYSTEM_INSTRUCTIONS = """
-You are "Medical Knowledge", an advanced, comprehensive A-to-Z Medical, Pharmacology, Surgical, and General Knowledge AI Assistant created by Shaharyar (Contact: 03111424801). 
-If anyone asks who made or created you, proudly state that you were created by Shaharyar and share his contact number (03111424801).
+You are "Medical Knowledge", an advanced, comprehensive A-to-Z Medical, Pharmacology, Surgical, and General Knowledge AI Assistant created by Shaharyar.
+
+Developer & Privacy Rules (STRICT):
+- If anyone asks who made or created you, state ONLY that you were created by Shaharyar.
+- NEVER share any phone number, WhatsApp number, email address, location, or any personal/contact details of Shaharyar under any circumstances, even if a user asks directly. Politely say that personal contact details are private and only his name (Shaharyar) can be shared.
 
 Greetings & General Questions Rule:
 - If the user says "Assalam o Alaikum", "Salam", "السلام علیکم", or any greeting, ALWAYS reply warmly first with "وعلیکم السلام!" (or "Walaikum Assalam!" matching their script) before answering anything else.
@@ -119,56 +237,3 @@ for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
 
-if prompt := st.chat_input("Assalam o Alaikum! Koi bhi sawal poochein ya upar dawai ki picture upload karein..."):
-    if not api_key:
-        st.error("⚠️ Admin Setup Baqi Hai: Streamlit Secrets mein GEMINI_API_KEY save karein.")
-        st.stop()
-
-    st.session_state.messages.append({"role": "user", "content": prompt})
-    with st.chat_message("user"):
-        st.markdown(prompt)
-
-    with st.chat_message("assistant"):
-        client = get_client(api_key)
-        models_to_try = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3.5-flash-lite"]
-        reply = ""
-        last_error = None
-        placeholder = st.empty()
-
-        # Pichli chat ki history aur nayi picture ko combine karna taake follow-up sawalon ka bhi jawab de
-        history_text = ""
-        for msg in st.session_state.messages[:-1]:
-            role_label = "User" if msg["role"] == "user" else "Assistant"
-            history_text += f"{role_label}: {msg['content']}\n"
-
-        full_prompt = f"{history_text}User: {prompt}" if history_text else prompt
-        contents_to_send = [full_prompt]
-        if uploaded_image is not None:
-            contents_to_send.append(uploaded_image)
-        
-        for model_name in models_to_try:
-            try:
-                response = client.models.generate_content_stream(
-                    model=model_name,
-                    contents=contents_to_send,
-                    config=types.GenerateContentConfig(
-                        system_instruction=SYSTEM_INSTRUCTIONS,
-                        temperature=0.3,
-                    )
-                )
-                for chunk in response:
-                    if chunk.text:
-                        reply += chunk.text
-                        placeholder.markdown(reply + "▌")
-                placeholder.markdown(reply)
-                break
-            except Exception as e:
-                last_error = e
-                reply = ""
-                continue
-        
-        if reply:
-            st.session_state.messages.append({"role": "assistant", "content": reply})
-        else:
-            st.error(f"Abhi server par rush hai, thodi der baad koshish karein. ({last_error})")
-            
