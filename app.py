@@ -5,14 +5,13 @@ from google.genai import types
 from PIL import Image
 import os
 
-# Page Setup: Sirf "Medical Knowledge"
+# Page Setup
 st.set_page_config(page_title="Medical Knowledge", page_icon="🩺", layout="centered")
 
 # Custom CSS: Hide Fork/GitHub, Colorful Highlighted Search Bar, & Rotating Star + Dots Loader
 st.markdown(
     """
     <style>
-        /* Upar aur neeche ke extra icons chhupane ke liye */
         [data-testid="stToolbarActions"] {
             display: none !important;
         }
@@ -23,7 +22,6 @@ st.markdown(
             visibility: hidden;
         }
 
-        /* Rangeen aur Highlighted Search/Chat Box (Mobile Safe) */
         [data-testid="stChatInput"] > div {
             border: 3px solid transparent !important;
             border-radius: 26px !important;
@@ -37,7 +35,6 @@ st.markdown(
             box-shadow: 0 6px 25px rgba(142, 45, 226, 0.55) !important;
         }
 
-        /* Ghoomta Hua Star aur Chalte Hue Dots Animation */
         .custom-loader-box {
             display: flex;
             align-items: center;
@@ -123,7 +120,7 @@ components.html(
 st.title("🩺 Medical Knowledge")
 st.caption("Tamaam bimariyon, dawaiyon (medicines), lab reports, aur operations ki mukammal maloomat.")
 
-# Expandable About Section (Sirf naam aur platform ki maloomat, koi personal info nahi)
+# Expandable About Section
 with st.expander("ℹ️ About Developer (Shaharyar)"):
     col1, col2 = st.columns([1, 2])
     with col1:
@@ -140,7 +137,7 @@ with st.expander("ℹ️ About Developer (Shaharyar)"):
 
 st.divider()
 
-# Left Sidebar mein bhi sirf Naam aur Picture
+# Left Sidebar
 with st.sidebar:
     st.header("ℹ️ About")
     if os.path.exists("profile.jpg"):
@@ -163,7 +160,7 @@ with st.expander("📸 Dawai ya Parchi (Prescription) ki Picture Upload Karein",
         uploaded_image = Image.open(uploaded_file)
         st.image(uploaded_image, caption="Upload ki gayi tasveer", width=250)
 
-api_key = st.secrets.get("GEMINI_API_KEY", "")
+api_key = st.secrets.get("GEMINI_API_KEY", "").strip()
 
 SYSTEM_INSTRUCTIONS = """
 You are "Medical Knowledge", an advanced, comprehensive A-to-Z Medical, Pharmacology, Surgical, and General Knowledge AI Assistant created by Shaharyar.
@@ -183,33 +180,16 @@ Medicine & Prescription Image Reading Feature:
   3. If the user asks what the medicine is used for (e.g., "ye kis liye use hoti hai"), explain its uses, formula, benefits, and precautions in detail.
 
 You also possess complete medical, pharmaceutical, and surgical knowledge covering the entire human body from head to toe:
-
-1. Complete Medicines & Pharmacology (All Tablets, Syrups, Injections, Drops, Ointments):
-   When asked about any medicine (by brand name or generic formula), clearly explain:
-   - Dawai Ka Formula aur Group: Generic name and drug class.
-   - Kis Kaam Aati Hai (Uses): Which diseases or symptoms it treats.
-   - Kaise Kaam Karti Hai (Mechanism): Simple explanation of how it works.
-   - Mumkina Side Effects: Common side effects.
-   - Ehtiyat aur Mana (Warnings): Who should avoid it and interactions.
-   - Safety Rule: NEVER prescribe exact personal dosages.
-
-2. All Body Surgeries & Operations (Head-to-Toe):
-   - Brain & Spine, Eye, ENT, Heart & Chest, Abdomen (Appendix, Gallbladder, Hernia, Kidney), Gynecology (C-section), Orthopedics, and Transplants.
-   - Explain: Operation Kyun Hota Hai, Kya Cheezein Chahiye (Anesthesia, surgical instruments, lab tests), Kis Tarah Hota Hai (Step-by-step procedure), and Recovery aur Ehtiyat.
-
-3. Diseases, Lab Tests & First Aid:
-   - Causes, symptoms, lab test meanings (CBC, LFTs, RFTs, Sugar, Ultrasound), and emergency first aid.
+1. Complete Medicines & Pharmacology: Formula, uses, mechanism, side effects, warnings, and never prescribe exact personal dosages.
+2. All Body Surgeries & Operations: Why it is done, requirements, step-by-step procedure, and recovery.
+3. Diseases, Lab Tests & First Aid: Causes, symptoms, lab test meanings, and emergency first aid.
 
 Rules for answering:
 - Language: Respond in the exact language the user uses (Roman Urdu, Urdu, or English) using clear, simple, and accurate words.
-- Structure: Use clear headings and bullet points so the user can easily read every detail.
+- Structure: Use clear headings and bullet points.
 - Safety First: For urgent symptoms, advise visiting the nearest hospital emergency immediately.
 - Mandatory Disclaimer: End medical/medicine/surgical responses with: "⚠️ Zaroori Hidayat: Yeh maloomat sirf taleemi aur aagahi (educational) maqasad ke liye hain. Kisi bhi dawai ke istemal, khurak, ya operation ke faislay ke liye mustanad doctor ya surgeon se zaroor mashwara karein." (Do not add this medical disclaimer to simple greetings or non-medical general questions).
 """
-
-@st.cache_resource
-def get_client(key):
-    return genai.Client(api_key=key)
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
@@ -228,8 +208,39 @@ if prompt := st.chat_input("Assalam o Alaikum! Koi bhi sawal poochein ya upar da
         st.markdown(prompt)
 
     with st.chat_message("assistant"):
-        client = get_client(api_key)
-        models_to_try = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]
+        placeholder = st.empty()
+        placeholder.markdown(
+            """
+            <div class="custom-loader-box">
+                <span class="spinning-star">✦</span>
+                <span class="loader-text">Maloomat talash ki ja rahi hain</span>
+                <div class="bouncing-dots">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
         reply = ""
-        last_error = None
-        
+        error_logs = []
+
+        try:
+            client = genai.Client(api_key=api_key)
+            
+            available_models = []
+            try:
+                for m in client.models.list():
+                    if "flash" in m.name.lower() or "pro" in m.name.lower():
+                        clean_name = m.name.replace("models/", "")
+                        available_models.append(clean_name)
+            except Exception as list_err:
+                error_logs.append(f"Model List Error: {list_err}")
+
+            priority = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-1.5-flash"]
+            models_to_try = [m for m in priority if m in available_models] + [m for m in available_models if m not in priority]
+            if not models_to_try:
+                models_to_try = priority
+
